@@ -7,10 +7,14 @@
   "name": "mijn-project", // [PROJECT] aanpassen
 
   "build": {
-    "dockerfile": "Dockerfile"
+    "dockerfile": "Dockerfile",
+    "context": ".."
   },
 
   // [PROJECT] vervang poortnummer door de poort van je app
+    "remoteUser": "node",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+
   "forwardPorts": [3000],
   "portsAttributes": {
     "3000": {
@@ -19,9 +23,13 @@
     }
   },
 
-  // API-sleutel van host doorgeven; .env.local in de workspace werkt ook
+  "mounts": [
+    "source=${localEnv:SSH_AUTH_SOCK},target=/ssh-agent,type=bind"
+  ],
+
   "remoteEnv": {
-    "ANTHROPIC_API_KEY": "${localEnv:ANTHROPIC_API_KEY}"
+    "ANTHROPIC_API_KEY": "${localEnv:ANTHROPIC_API_KEY}",
+    "SSH_AUTH_SOCK": "/ssh-agent"
   },
 
   "postCreateCommand": "bash .devcontainer/scripts/postCreate.sh",
@@ -32,7 +40,8 @@
         "dbaeumer.vscode-eslint",
         "esbenp.prettier-vscode",
         "bradlc.vscode-tailwindcss",
-        "ms-vscode.vscode-typescript-next"
+        "ms-vscode.vscode-typescript-next",
+        "ms-vscode-remote.remote-containers"
       ],
       "settings": {
         "terminal.integrated.defaultProfile.linux": "bash",

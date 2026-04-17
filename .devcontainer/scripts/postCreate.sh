@@ -1,23 +1,33 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Draait eenmalig na container-aanmaak.
 # [PROJECT] Pas PROJECT_DIR aan naar /workspaces/<jouw-repo-naam>
-set -e
+set -euo pipefail
 
-PROJECT_DIR="/workspaces/mijn-project" # [PROJECT] aanpassen
+PROJECT_DIR="${WORKSPACE_FOLDER:-$(pwd)}"
 
-echo "→ dependencies installeren..."
+echo "→ workspace: $PROJECT_DIR"
 cd "$PROJECT_DIR"
 
-# [PROJECT] vervang door jouw setup-commando als je geen pnpm gebruikt
+echo "→ dependencies installeren..."
 if [ -f "pnpm-lock.yaml" ]; then
   pnpm install
 elif [ -f "package-lock.json" ]; then
   npm install
 elif [ -f "yarn.lock" ]; then
   yarn install
+else
+  echo "→ geen lockfile gevonden, skip install"
 fi
 
-echo "→ Claude Code instellen voor bypass permissions (veilig in container)..."
+echo "→ SSH agent check..."
+if [ -n "${SSH_AUTH_SOCK:-}" ] && [ -S "${SSH_AUTH_SOCK}" ]; then
+  echo "→ SSH_AUTH_SOCK beschikbaar op ${SSH_AUTH_SOCK}"
+  ssh-add -l || true
+else
+  echo "→ waarschuwing: geen bruikbare SSH agent socket zichtbaar"
+fi
+
+echo "→ Claude Code instellen voor bypass permissions..."
 mkdir -p "$HOME/.claude"
 cat > "$HOME/.claude/settings.json" << 'EOF'
 {
