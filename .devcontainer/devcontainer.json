@@ -1,0 +1,44 @@
+{
+  // ───────────────────────────────────────────────────────────────────────────
+  // Universele devcontainer — kopieer naar .devcontainer/ in je project en
+  // pas de gemarkeerde velden aan:
+  //   [PROJECT]  name, forwardPorts, portsAttributes label, PROJECT_DIR in postCreate.sh
+  // ───────────────────────────────────────────────────────────────────────────
+  "name": "mijn-project", // [PROJECT] aanpassen
+
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+
+  // [PROJECT] vervang poortnummer door de poort van je app
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": {
+      "label": "App server", // [PROJECT] aanpassen
+      "onAutoForward": "notify"
+    }
+  },
+
+  // API-sleutel van host doorgeven; .env.local in de workspace werkt ook
+  "remoteEnv": {
+    "ANTHROPIC_API_KEY": "${localEnv:ANTHROPIC_API_KEY}"
+  },
+
+  "postCreateCommand": "bash .devcontainer/scripts/postCreate.sh",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "bradlc.vscode-tailwindcss",
+        "ms-vscode.vscode-typescript-next"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+      }
+    }
+  }
+}
